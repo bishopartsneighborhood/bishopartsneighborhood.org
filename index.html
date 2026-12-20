@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bishop Arts Neighborhood Association | Dallas, Texas</title>
+<meta name="description" content="The Bishop Arts Neighborhood Association (BANA) brings neighbors together in Dallas’ Bishop Arts neighborhood through social events, cleanups, and news about what’s changing on our blocks.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bishop Arts Neighborhood Association">
+<meta property="og:title" content="Bishop Arts Neighborhood Association">
+<meta property="og:description" content="News, events, and resources for neighbors in Dallas’ Bishop Arts neighborhood. Everyone who lives or owns property here is a member.">
+<meta property="og:url" content="https://bishopartsneighborhood.org/">
+<meta property="og:image" content="https://bishopartsneighborhood.org/assets/photos/bishop-arts-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Bishop Arts street topper above the street signs at North Vernon Avenue and West 8th Street">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1E3B32;      /* street-sign green */
+    --green-2: #2A5244;
+    --marigold: #E2A33E;
+    --ink: #1A1A1A;
+    --muted: #56605B;
+    --stone: #EEF0EC;      /* cool light band */
+    --line: #D3D9D3;
+    --paper: #FFFFFF;
+    --placeholder: #B7791F;
+
+    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --step--1: 0.9rem;
+    --step-0: 1.0625rem;
+    --step-1: 1.25rem;
+    --step-2: clamp(1.6rem, 2.6vw, 2rem);
+    --step-3: clamp(2.4rem, 5vw, 3.6rem);
+    --step-4: clamp(2.6rem, 6.4vw, 5rem);
+
+    --wrap: 72rem;
+    --measure: 36rem;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: var(--step-0);
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; height: auto; display: block; }
+
+  a { color: var(--green); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 2px; }
+
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .skip {
+    position: absolute; left: 1rem; top: -4rem; z-index: 20;
+    background: var(--paper); color: var(--ink); padding: 0.5rem 1rem; font-weight: 600; text-decoration: none;
+  }
+  .skip:focus { top: 1rem; }
+
+  h1, h2, h3 { margin: 0; }
+  h2 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: var(--step-3); line-height: 1.02; letter-spacing: -0.01em;
+    margin-bottom: 1.25rem;
+    color: var(--teal);
+  }
+  h3 { font-size: var(--step-1); font-weight: 600; line-height: 1.3; margin-bottom: 0.5rem; }
+  p { margin: 0 0 1rem; }
+  .prose { max-width: var(--measure); }
+
+  /* ---------- Top bar ---------- */
+  :root { --nav-h: 3.75rem; }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,0.68);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+    border-bottom: 1px solid rgba(255,255,255,0.45);
+    box-shadow: 0 1px 0 rgba(26,26,26,0.06);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .topbar { background: rgba(255,255,255,0.94); }
+  }
+  .topbar .wrap { display: flex; align-items: center; gap: 1.5rem; min-height: var(--nav-h); }
+  .brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); flex: none; }
+  .brand img { width: 2.1rem; height: 2.1rem; }
+  .brand span { font-family: var(--serif); font-size: 1.4rem; line-height: 1; }
+  .topbar nav { overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar ul { display: flex; gap: 1.4rem; list-style: none; margin: 0; padding: 0.25rem 0; }
+  .topbar nav a { color: var(--ink); text-decoration: none; font-weight: 500; font-size: var(--step--1); white-space: nowrap; }
+  .topbar nav a:hover { color: var(--green); text-decoration: underline; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; isolation: isolate; color: #fff; overflow: hidden;
+    margin-top: calc(-1 * var(--nav-h));
+    min-height: min(90vh, 52rem);
+    display: flex; align-items: center;
+    background: #1d2420;
+  }
+  .hero-photo { position: absolute; inset: 0; z-index: -2; }
+  .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(16,20,18,0.72) 0%, rgba(16,20,18,0.52) 45%, rgba(16,20,18,0.34) 100%),
+      linear-gradient(180deg, rgba(16,20,18,0.25) 0%, rgba(16,20,18,0) 30%, rgba(16,20,18,0.35) 100%);
+  }
+  .hero .wrap { width: 100%; padding-top: calc(var(--nav-h) + clamp(2.5rem, 6vw, 4.5rem)); padding-bottom: clamp(3rem, 7vw, 5.5rem); }
+  .hero h1 { margin: 0; }
+  .hero h1 img { width: clamp(10.5rem, 17vw, 13.5rem); height: auto; display: block; }
+  .hero .tagline {
+    font-family: var(--serif); font-size: clamp(3.6rem, 10.56vw, 9rem); line-height: 0.95; letter-spacing: -0.02em;
+    max-width: 8.6em; margin: clamp(1.25rem, 2.5vw, 1.75rem) 0 clamp(2rem, 4vw, 2.75rem);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .btn-marigold { background: var(--marigold); color: var(--ink); }
+  .btn-marigold:hover { background: #EBB357; }
+  .btn.btn-outline-marigold { background: rgba(16,20,18,0.2); color: var(--marigold); border-color: var(--marigold); }
+  .btn.btn-outline-marigold:hover { background: rgba(226,163,62,0.14); color: #F0BE6A; border-color: #F0BE6A; }
+
+  .btn {
+    display: inline-block; font: inherit; font-weight: 600; cursor: pointer;
+    padding: 0.85rem 1.4rem; border-radius: 999px; text-decoration: none; border: 1.5px solid transparent;
+    line-height: 1.2;
+  }
+  .btn-light { background: #fff; color: var(--green); }
+  .btn-light:hover { background: #E8EEEA; }
+  .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.6); }
+  .btn-outline-light:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover { background: var(--green-2); }
+
+  /* ---------- Sections ---------- */
+  section { padding: clamp(3.5rem, 7vw, 5.5rem) 0; }
+  section.band { background: var(--stone); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 5vw, 4.5rem); align-items: start; }
+
+  /* Placeholders: obvious during board review, easy to find and replace */
+  .ph {
+    border: 1.5px dashed var(--placeholder); background: rgba(183,121,31,0.06);
+    border-radius: 0.75rem; padding: 1.25rem 1.5rem;
+  }
+  .ph-note { font-size: var(--step--1); font-weight: 600; color: #8A5A12; display: block; margin-bottom: 0.25rem; }
+  .ph-inline { border-bottom: 1.5px dashed var(--placeholder); background: rgba(183,121,31,0.12); padding: 0 0.2em; }
+
+  /* ---------- Events + newsletter ---------- */
+  .calendar.ph { min-height: 13rem; display: flex; flex-direction: column; justify-content: center; }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 1rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  .card h2 { font-size: var(--step-3); }
+  .card .intro { color: var(--muted); }
+  form.newsletter { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; margin-top: 1.25rem; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field.full { grid-column: 1 / -1; }
+  label, legend { font-weight: 600; font-size: var(--step--1); }
+  .req { color: var(--muted); font-weight: 400; }
+  input[type=text], input[type=email] {
+    font: inherit; padding: 0.7rem 0.8rem; border: 1.5px solid #A9B3AD; border-radius: 0.5rem; background: #fff; color: var(--ink);
+  }
+  input[type=text]:focus, input[type=email]:focus { border-color: var(--green); }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  fieldset legend { margin-bottom: 0.4rem; padding: 0; }
+  .choices { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+  .choices label { font-weight: 400; font-size: var(--step-0); display: flex; align-items: center; gap: 0.45rem; cursor: pointer; }
+  input[type=radio] { accent-color: var(--green); width: 1.1rem; height: 1.1rem; }
+  .form-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+  .form-status { font-size: var(--step--1); margin: 0; }
+  .privacy { font-size: var(--step--1); color: var(--muted); margin: 1rem 0 0; }
+
+  /* ---------- About ---------- */
+  .about-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2.5rem, 5vw, 4.5rem); align-items: start; }
+  .purpose-list { margin: 0 0 1rem; padding-left: 1.1rem; }
+  .purpose-list li { margin-bottom: 0.4rem; }
+  .about-purpose { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  .about-purpose h2 { font-size: var(--step-2); margin-bottom: 0.75rem; }
+
+  /* ---------- Recaps ---------- */
+  .minutes { border-top: 1px solid var(--line); }
+  .minutes .body { padding: 0 0.25rem 1.25rem; }
+  .minutes ul { margin: 0; padding-left: 1.1rem; }
+
+  /* ---------- Resources ---------- */
+  .res-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3.5rem); }
+  .res-list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+  .res-list li { padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+  .res-list a { font-weight: 600; color: var(--rosa); text-decoration-thickness: 1.5px; }
+  .res-list a:hover { color: #8E3A5A; }
+  .res-list .detail { display: block; color: var(--muted); font-size: var(--step--1); }
+  .phone { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Leadership ---------- */
+  .board { list-style: none; margin: 1.25rem 0 3rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  .headshot {
+    width: 100%; max-width: 12rem; aspect-ratio: 1 / 1; border-radius: 50%;
+    background: var(--paper); border: 1px solid var(--line); color: var(--green);
+    display: grid; place-items: center; position: relative;
+    font-family: var(--serif); font-size: 3.2rem; margin-bottom: 0.9rem;
+  }
+  .headshot .tag {
+    position: absolute; bottom: 0.4rem; left: 50%; transform: translateX(-50%); white-space: nowrap;
+    font-family: var(--sans); font-size: 0.75rem; font-weight: 600;
+    background: rgba(183,121,31,0.14); color: #8A5A12; padding: 0.15rem 0.55rem; border-radius: 999px;
+  }
+  .board .name { font-weight: 600; display: block; }
+  .board .role { color: var(--muted); }
+
+  /* ---------- FAQ ---------- */
+  .faq { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(2rem, 4vw, 3rem); }
+  .faq h3 { font-family: var(--serif); font-weight: 400; font-size: var(--step-2); line-height: 1.1; margin-bottom: 0.75rem; }
+  .faq p { margin: 0; }
+
+  /* ---------- Footer ---------- */
+  footer { background: var(--ink); color: #E7E9E6; padding: clamp(3rem, 6vw, 4.5rem) 0 2.5rem; }
+  footer .wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: 3rem; }
+  footer a { color: #fff; }
+  .foot-logo { width: min(17rem, 70vw); margin-bottom: 1.25rem; }
+  .facts { margin: 0 0 1.25rem; color: #C9CEC9; }
+  .contact-list { list-style: none; margin: 0; padding: 0; }
+  .contact-list li { margin-bottom: 0.35rem; }
+  footer .ph-inline { background: rgba(183,121,31,0.3); border-color: #E0B060; }
+  footer h2 { font-size: var(--step-2); color: #fff; margin-bottom: 0.75rem; }
+  form.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+  form.mini .full { grid-column: 1 / -1; }
+  form.mini label, form.mini legend { color: #E7E9E6; }
+  form.mini .req { color: #A9B0AA; }
+  form.mini input[type=text], form.mini input[type=email] { border-color: #4A4F4C; }
+  form.mini input[type=radio] { accent-color: #fff; }
+  form.mini .form-status { color: #fff; }
+  .legal { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 1.25rem; font-size: var(--step--1); color: #A9B0AA; }
+
+
+  /* ---------- Calendar categories ---------- */
+  :root { --cat-meeting: #356E78; --cat-social: #AB4F71; --cat-hood: #D8A652; --mist: #E7EFF0; --teal: #356E78; --rosa: #AB4F71; --brick: #A8452F; }
+  .legend { list-style: none; margin: 0 0 1.25rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: var(--step--1); }
+  .legend li { display: flex; align-items: center; gap: 0.45rem; }
+  .swatch { width: 0.8rem; height: 0.8rem; border-radius: 50%; flex: none; }
+  .swatch.meeting { background: var(--cat-meeting); }
+  .swatch.social { background: var(--cat-social); }
+  .swatch.hood { background: var(--cat-hood); }
+  .agenda { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+  .agenda li { display: grid; grid-template-columns: 3.5rem 1fr; gap: 1rem; padding: 0.85rem 0 0.85rem 0.85rem; border-left: 4px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); }
+  .agenda li.meeting { border-left-color: var(--cat-meeting); }
+  .agenda li.social { border-left-color: var(--cat-social); }
+  .agenda li.hood { border-left-color: var(--cat-hood); }
+  .agenda .when { font-family: var(--serif); font-size: 1.35rem; line-height: 1.05; }
+  .agenda .what { font-weight: 600; display: block; }
+  .agenda .where { color: var(--muted); font-size: var(--step--1); }
+  .tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 0.1rem 0.55rem; border-radius: 999px; margin-top: 0.3rem; color: #fff; }
+  .tag.meeting { background: var(--cat-meeting); }
+  .tag.social { background: var(--cat-social); }
+  .tag.hood { background: var(--cat-hood); color: var(--ink); }
+
+  /* ---------- Boundary map ---------- */
+  .map-figure { margin: 0.25rem 0 0; }
+  #boundary-map { width: 100%; aspect-ratio: 4 / 3; border-radius: 0.9rem; border: 1px solid var(--line); background: var(--stone); z-index: 0; }
+  .map-legend { list-style: none; margin: 0.75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; font-size: var(--step--1); color: var(--muted); }
+  .map-legend li { display: flex; align-items: center; gap: 0.45rem; }
+  .map-key { width: 1.1rem; height: 0.8rem; border-radius: 0.2rem; flex: none; }
+  .map-key.bana { background: rgba(30,59,50,0.18); border: 2px solid var(--green); }
+  .map-key.cd { background: repeating-linear-gradient(45deg, #9AA19D 0 3px, #D7DBD8 3px 6px); border: 1px dashed #55605B; }
+  .map-hint { font-size: var(--step--1); color: var(--muted); margin: 0.4rem 0 0; }
+
+  /* ---------- History timeline ---------- */
+  .timeline-wrap { position: relative; }
+  .timeline {
+    list-style: none; margin: 0.5rem 0 0; padding: 0 0 1rem;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14.5rem, 1fr);
+    gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin;
+  }
+  .timeline li { scroll-snap-align: start; position: relative; padding: 2.1rem 1.5rem 0 0; border-top: 1.5px solid var(--ink); }
+  .timeline li::before { content: ""; position: absolute; top: -0.45rem; left: 0; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink); }
+  .timeline li.bana::before { background: var(--green); border-color: var(--green); }
+  .timeline .year { font-family: var(--serif); font-size: 2.6rem; line-height: 1; display: block; margin-bottom: 0.5rem; }
+  .timeline p { margin: 0; font-size: var(--step--1); max-width: 22rem; }
+  .timeline-note { font-size: var(--step--1); color: var(--muted); margin-top: 1rem; }
+  @media (min-width: 881px) {
+    .timeline { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); row-gap: 2.75rem; overflow: visible; }
+    .timeline-note .swipe { display: none; }
+  }
+
+  /* ---------- Get involved ---------- */
+  .involve-grid { list-style: none; margin: 1.5rem 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+  .involve-grid li { background: var(--paper); border: 1px solid var(--line); border-radius: 0.9rem; padding: 1.25rem 1.35rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .involve-grid h3 { margin: 0; font-size: var(--step-0); }
+  .involve-grid p { margin: 0; font-size: var(--step--1); color: var(--muted); }
+  .involve-grid .chair { margin-top: auto; padding-top: 0.6rem; font-size: var(--step--1); }
+  .involve-grid li.captains { background: var(--green); color: #fff; border-color: var(--green); }
+  .involve-grid li.captains p, .involve-grid li.captains .chair { color: rgba(255,255,255,0.85); }
+  img.headshot { object-fit: cover; padding: 0; border: 1px solid var(--line); }
+
+  /* ---------- FAQ (5 items) ---------- */
+  .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.75rem; column-gap: clamp(2.5rem, 6vw, 5rem); max-width: 60rem; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 880px) {
+    .split, .about-grid, .res-grid, .faq, footer .wrap { grid-template-columns: 1fr; }
+    .board { grid-template-columns: repeat(2, 1fr); }
+    #boundary-map { aspect-ratio: 1 / 1; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 1.15rem; }
+    .brand span { display: none; }
+    form.newsletter, form.mini { grid-template-columns: 1fr; }
+    .hero .tagline { max-width: none; font-size: 3.7rem; }
+  }
+
+  /* In the news */
+  .press { background: var(--teal); color: #fff; }
+  .press h2 { color: #fff; }
+  .press a { color: #fff; }
+  .press .intro { color: rgba(255,255,255,0.82); max-width: none; margin: 0 0 2.25rem; }
+  .press-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: start; }
+  .press-feature { border-top: 1.5px solid #fff; padding-top: 1.25rem; }
+  .press .pub { font-family: var(--serif); font-size: var(--step-1); line-height: 1.2; color: #C9D8CF; display: block; margin-bottom: 0.4rem; }
+  .press-feature h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.05; margin: 0 0 1rem; }
+  .press-feature h3 a { text-decoration: none; }
+  .press-feature h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .press-feature p { color: rgba(255,255,255,0.88); margin: 0 0 1rem; max-width: 36rem; }
+  .press .byline { font-size: var(--step--1); color: rgba(255,255,255,0.7); }
+  .press-list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid #fff; }
+  .press-list li { padding: 1rem 0 1.05rem; border-bottom: 1px solid rgba(255,255,255,0.22); }
+  .press-list .pub { font-size: 1.05rem; margin-bottom: 0.2rem; }
+  .press-list a { font-weight: 600; text-decoration: none; }
+  .press-list a:hover { text-decoration: underline; }
+  .press-list .byline { display: block; margin-top: 0.2rem; }
+  .press .ph-inline { background: rgba(255,255,255,0.14); color: #F3D9A4; }
+  .press :focus-visible { outline-color: #fff; }
+  @media (max-width: 880px) { .press-grid { grid-template-columns: 1fr; gap: 2rem; } }
+
+  /* ---------- Events: copy + month calendar ---------- */
+  section.events { background: var(--mist); }
+  .events-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: start; }
+  .events-copy p { max-width: 30rem; }
+  .type-list { list-style: none; margin: 2rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid #C9D6D8; display: grid; gap: 1rem; }
+  .type-list li { display: grid; grid-template-columns: 0.85rem 1fr; gap: 0.8rem; }
+  .type-list .dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-top: 0.35rem; }
+  .type-list .dot.meeting { background: var(--cat-meeting); }
+  .type-list .dot.social { background: var(--cat-social); }
+  .type-list .dot.hood { background: var(--cat-hood); }
+  .type-list strong { display: block; font-weight: 600; }
+  .type-list .desc { color: var(--muted); font-size: var(--step--1); }
+
+  .cal { background: #fff; border: 1px solid #D3DFE1; border-radius: 1rem; padding: clamp(1rem, 2.4vw, 1.6rem); }
+  .cal-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+  .cal-head h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1; margin: 0; flex: 1; }
+  .cal-btn { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1.5px solid #C3D1D3; background: #fff; color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .cal-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .cal-btn svg { width: 1.1rem; height: 1.1rem; }
+  .cal-today { font: inherit; font-size: var(--step--1); font-weight: 600; color: var(--teal); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; margin-right: 0.35rem; }
+  .cal-today[hidden] { display: none; }
+  table.cal-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .cal-grid abbr { text-decoration: none; border: 0; }
+  .cal-grid th { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-align: left; padding: 0 0 0.45rem 0.4rem; }
+  .cal-grid td { border: 1px solid #E1E9EA; vertical-align: top; height: 5.75rem; padding: 0.3rem; }
+  .cal-grid td.out { background: #F7F9F9; }
+  .cal-grid td.out .num { color: #A9B4B5; }
+  .cal-grid .num { display: inline-grid; place-items: center; min-width: 1.65rem; height: 1.65rem; border-radius: 999px; font-size: 0.85rem; font-weight: 500; }
+  .cal-grid td.today .num { background: var(--ink); color: #fff; }
+  .cal-ev { display: block; width: 100%; margin-top: 0.2rem; padding: 0.26rem 0.42rem; border: 0; border-radius: 0.35rem; font: inherit; font-size: 0.74rem; font-weight: 600; line-height: 1.2; text-align: left; color: #fff; cursor: pointer; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; }
+  .cal-ev.meeting { background: var(--cat-meeting); }
+  .cal-ev.social { background: var(--cat-social); }
+  .cal-ev.hood { background: var(--cat-hood); color: var(--ink); }
+  .cal-ev.past { opacity: 0.6; }
+  .cal-ev:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+
+  .cal { position: relative; }
+  .cal-grid td.has-ev { cursor: pointer; }
+  .cal-empty { margin: 0.9rem 0 0; color: var(--muted); font-size: var(--step--1); }
+  .cal-empty[hidden] { display: none; }
+  .cal-pop {
+    position: absolute; z-index: 5; width: min(20rem, calc(100% - 2rem));
+    background: #fff; border: 1px solid #D3DFE1; border-radius: 0.85rem;
+    box-shadow: 0 14px 36px rgba(26,40,42,0.16), 0 2px 6px rgba(26,40,42,0.08);
+    padding: 1.1rem 1.15rem 1.15rem;
+  }
+  .cal-pop[hidden] { display: none; }
+  .cal-pop-close { position: absolute; top: 0.55rem; right: 0.55rem; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .cal-pop-close:hover { background: #EEF4F5; color: var(--ink); }
+  .cal-pop-close svg { width: 1rem; height: 1rem; }
+  .cal-pop-date { font-family: var(--serif); font-size: 1.6rem; line-height: 1.05; margin: 0 2rem 0.75rem 0; }
+  .cal-pop .ev { padding-left: 0.8rem; border-left: 4px solid var(--line); }
+  .cal-pop .ev + .ev { margin-top: 1rem; }
+  .cal-pop .ev.meeting { border-left-color: var(--cat-meeting); }
+  .cal-pop .ev.social { border-left-color: var(--cat-social); }
+  .cal-pop .ev.hood { border-left-color: var(--cat-hood); }
+  .cal-pop .what { display: block; font-weight: 600; font-size: 1.05rem; }
+  .cal-pop .meta { display: block; font-size: var(--step--1); color: var(--muted); }
+  .cal-pop .past-note { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 0.1rem; }
+  .cal-pop .tag { margin-top: 0.5rem; }
+  .cal-pop .recap-link { display: block; margin-top: 0.6rem; font-weight: 600; font-size: var(--step--1); color: var(--rosa); text-decoration-thickness: 1.5px; }
+  .cal-pop .recap-link:hover { color: #8E3A5A; }
+
+  /* ---------- Newsletter section ---------- */
+  section.signup { background: var(--teal); color: #fff; }
+  .signup-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: start; }
+  .signup h2 { color: #fff; }
+  .signup .intro { color: rgba(255,255,255,0.88); max-width: 28rem; }
+  .signup .privacy { color: rgba(255,255,255,0.75); }
+  .signup form.newsletter { margin-top: 0.35rem; }
+  .signup label, .signup legend { color: #fff; }
+  .signup .req { color: rgba(255,255,255,0.72); }
+  .signup input[type=text], .signup input[type=email] { border-color: transparent; }
+  .signup input[type=text]:focus, .signup input[type=email]:focus { border-color: var(--marigold); outline: 3px solid var(--marigold); outline-offset: 0; }
+  .signup input[type=radio] { accent-color: var(--marigold); }
+  .signup .form-status { color: #fff; }
+  .signup :focus-visible { outline-color: var(--marigold); }
+
+  @media (max-width: 880px) {
+    .events-grid, .signup-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .cal-grid th { padding-left: 0; text-align: center; }
+    .cal-grid td { height: 3.4rem; padding: 0.2rem; text-align: center; }
+    .cal-grid .num { display: grid; margin: 0 auto; min-width: 1.5rem; width: 1.5rem; height: 1.5rem; font-size: 0.8rem; }
+    .cal-ev { display: inline-block; width: 0.55rem; height: 0.55rem; padding: 0; margin: 0.15rem 0.08rem 0; border-radius: 50%; font-size: 0; vertical-align: top; }
+    .cal-ev:focus-visible { outline-offset: 2px; }
+  }
+
+  /* ---------- Recaps ---------- */
+  .recap-list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+  .recap-list li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.25rem; padding: 1.15rem 0 1.2rem; border-bottom: 1px solid var(--line); }
+  .recap-list li[hidden] { display: none; }
+  .recap-list li.ph-row { opacity: 0.55; }
+  .recap-list .rd { font-family: var(--serif); font-size: 1.75rem; line-height: 0.95; color: var(--teal); }
+  .recap-list .rd small { display: block; font-family: var(--sans); font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-top: 0.35rem; }
+  .recap-list .rt { display: block; font-weight: 600; font-size: 1.05rem; }
+  .recap-list .rs { display: block; color: var(--muted); font-size: var(--step--1); margin: 0.15rem 0 0.4rem; }
+  .recap-list a { font-weight: 600; font-size: var(--step--1); color: var(--rosa); text-decoration-thickness: 1.5px; }
+  .recap-list a:hover { color: #8E3A5A; }
+  .more-btn { margin-top: 1.25rem; font: inherit; font-weight: 600; color: var(--teal); background: none; border: 1.5px solid var(--teal); border-radius: 999px; padding: 0.6rem 1.15rem; cursor: pointer; }
+  .more-btn:hover { background: var(--teal); color: #fff; }
+  .more-btn[hidden] { display: none; }
+
+  /* ---------- About (banner photo) ---------- */
+  section.about { background: var(--mist); padding-top: 0; }
+  .about-banner { margin: 0 0 clamp(2.5rem, 5vw, 4rem); }
+  .about-banner img { display: block; width: 100%; height: clamp(15rem, 36vw, 34rem); object-fit: cover; object-position: 50% 42%; }
+  .about-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .about-grid .prose p:last-child { margin-bottom: 0; }
+  .about-purpose { margin: 0; padding: 0 0 0 clamp(1.5rem, 3vw, 2.5rem); border: 0; border-left: 1px solid #C9D6D8; }
+  .about-purpose h3 { font-family: var(--serif); font-weight: 400; font-size: var(--step-2); line-height: 1.1; color: var(--brick); margin-bottom: 0.75rem; }
+  .about-purpose .purpose-list { margin-bottom: 0; }
+  /* ---------- Map section ---------- */
+  .map-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: end; margin-bottom: 1.75rem; }
+  .map-head p { margin: 0; max-width: 34rem; }
+  .addr-check label { display: block; margin-bottom: 0.4rem; }
+  .addr-row { display: flex; gap: 0.6rem; }
+  .addr-row input { flex: 1; min-width: 0; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover { background: #2A5A63; }
+  .addr-result { margin: 0.6rem 0 0; font-size: var(--step--1); min-height: 1.3em; }
+  .addr-result.yes { color: #1F6B3A; font-weight: 600; }
+  .addr-result.no { color: var(--brick); font-weight: 600; }
+  .map-frame { position: relative; }
+  .faq-map #boundary-map { aspect-ratio: auto; height: clamp(24rem, 62vh, 40rem); }
+  .faq-map h3 { font-family: var(--serif); font-weight: 400; font-size: var(--step-2); line-height: 1.1; margin-bottom: 0.75rem; }
+  .map-toggle { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 500; display: flex; background: #fff; border-radius: 999px; padding: 0.2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+  .map-toggle button { font: inherit; font-size: var(--step--1); font-weight: 600; border: 0; background: none; color: var(--ink); padding: 0.4rem 0.85rem; border-radius: 999px; cursor: pointer; }
+  .map-toggle button[aria-pressed="true"] { background: var(--teal); color: #fff; }
+  #boundary-map.is-street .leaflet-tile-pane { filter: saturate(0.55) contrast(1.02); }
+  #boundary-map.is-satellite .leaflet-tile-pane { filter: none; }
+  .map-key.bana { background: rgba(53,110,120,0.16); border: 2px solid var(--teal); }
+  @media (max-width: 880px) {
+    .about-grid, .map-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .about-purpose { padding: 1.75rem 0 0; border-left: 0; border-top: 1px solid #C9D6D8; }
+    .faq-map #boundary-map { height: clamp(20rem, 60vh, 30rem); }
+  }
+  .nav-cta { flex: none; margin-left: 0.25rem; background: var(--marigold); color: var(--ink); font-weight: 600; font-size: var(--step--1); padding: 0.55rem 1.05rem; border-radius: 999px; text-decoration: none; white-space: nowrap; line-height: 1.2; }
+  .nav-cta:hover { background: #EBB357; }
+  @media (max-width: 560px) { .topbar .wrap { gap: 0.9rem; } .nav-cta { padding: 0.5rem 0.8rem; } }
+  section.get-involved { background: var(--mist); }
+  #leadership h2 { margin-bottom: 2rem; }
+  .involve-list { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1.5px solid var(--ink); }
+  .involve-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.35rem clamp(1.5rem, 4vw, 3rem); padding: 1.05rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .involve-list h3 { font-size: 1.05rem; font-weight: 600; margin: 0; }
+  .involve-list p { margin: 0; color: var(--muted); }
+  .involve-intro { max-width: none; margin: 0; }
+  .involve-cta { margin: 1.75rem 0 0; }
+  .involve-cta a { color: var(--rosa); font-weight: 600; text-decoration-thickness: 1.5px; }
+  @media (max-width: 640px) { .involve-list li { grid-template-columns: minmax(0, 1fr); } }
+  section.history { background: #EFECE8; }
+  .history .timeline li { border-top-color: #B9B0A4; }
+  .history .timeline li::before { width: 0.95rem; height: 0.95rem; top: -0.53rem; background: var(--cat-hood); border: 3px solid #EFECE8; box-shadow: 0 0 0 1.5px var(--cat-hood); }
+  .history .timeline li.bana::before { background: var(--teal); box-shadow: 0 0 0 1.5px var(--teal); }
+  .history .timeline .year { color: var(--brick); }
+  .history .timeline li.bana .year { color: var(--teal); }
+  .history .timeline-note { color: #6A645C; }
+  /* ---------- FAQ accordions ---------- */
+  .faq-list { border-top: 1.5px solid var(--ink); margin-top: 0.5rem; }
+  .faq-item { border-bottom: 1px solid var(--line); }
+  .faq-item summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.25rem 0.25rem; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary h3 { font-family: var(--serif); font-weight: 400; font-size: var(--step-2); line-height: 1.15; margin: 0; }
+  .faq-item summary::after {
+    content: ""; flex: none; width: 0.7rem; height: 0.7rem; margin-right: 0.35rem;
+    border-right: 2px solid var(--teal); border-bottom: 2px solid var(--teal);
+    transform: rotate(45deg) translateY(-25%); transition: transform 0.2s ease;
+  }
+  .faq-item[open] summary::after { transform: rotate(-135deg) translateY(-25%); }
+  .faq-item summary:hover h3, .faq-item[open] summary h3 { color: var(--teal); }
+  .faq-answer { padding: 0 0.25rem 1.5rem; }
+  .faq-answer > p { margin: 0; max-width: var(--measure); }
+  .faq-answer a { color: var(--rosa); font-weight: 600; text-decoration-thickness: 1.5px; }
+  .faq-map .map-head { margin-bottom: 1.25rem; }
+  @media (prefers-reduced-motion: reduce) { .faq-item summary::after { transition: none; } }
+  .press-rows { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid rgba(255,255,255,0.85); }
+  .press-rows li { padding: 1.1rem 0 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.25); }
+  .press-rows .pub { display: block; font-family: var(--serif); font-size: 1.1rem; line-height: 1.2; color: #C9DDE0; margin: 0 0 0.2rem; }
+  .press-rows a { font-family: var(--serif); font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.12; color: #fff; text-decoration: none; }
+  .press-rows a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; color: #F6D9A0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img src="assets/bana-logo-pennyfarthing-only-black.svg" alt="" width="34" height="34">
+      <span>Bishop Arts Neighborhood Association</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#resources">Resources</a></li>
+        <li><a href="#get-involved">Get involved</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <a class="nav-cta" href="#newsletter">Newsletter</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <div class="hero" id="top">
+    <div class="hero-photo">
+      <img src="assets/photos/bishop-arts-alley-1800.jpg"
+           srcset="assets/photos/bishop-arts-alley-800.jpg 800w, assets/photos/bishop-arts-alley-1800.jpg 1800w, assets/photos/bishop-arts-alley-2400.jpg 2400w"
+           sizes="100vw" alt="" width="2400" height="1600" fetchpriority="high">
+    </div>
+    <div class="wrap">
+      <h1><img src="assets/bana-logo-sign-black.svg" alt="Bishop Arts Neighborhood Association" width="870" height="410"></h1>
+      <p class="tagline">Dallas’ most walkable, inspired, and eclectic community</p>
+      <div class="actions">
+        <a class="btn btn-marigold" href="#newsletter">Get the newsletter</a>
+        <a class="btn btn-outline-marigold" href="#events">See upcoming events</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENTS -->
+  <section class="events" id="events">
+    <div class="wrap events-grid">
+      <div class="events-copy">
+        <h2>Upcoming meetings and events</h2>
+        <p>We hold association meetings once a month, typically on the first Wednesday. We also get together for social events like happy hours, coffee talks, litter cleanups, and more to connect our neighbors.</p>
+        <p>Everything is free to attend, and every neighbor is welcome.</p>
+        <ul class="type-list" aria-label="What the calendar colors mean">
+          <li><span class="dot meeting" aria-hidden="true"></span><span><strong>Association meeting</strong><span class="desc">Our monthly meeting. Hear updates, ask questions, and vote on what matters.</span></span></li>
+          <li><span class="dot social" aria-hidden="true"></span><span><strong>BANA social</strong><span class="desc">Happy hours, coffee talks, cleanups, and other ways to meet your neighbors.</span></span></li>
+          <li><span class="dot hood" aria-hidden="true"></span><span><strong>Around the neighborhood</strong><span class="desc">Events hosted by others nearby that we think you’ll want to know about.</span></span></li>
+        </ul>
+      </div>
+
+      <!-- Month calendar. Events live in the BANA_EVENTS list in the script at the bottom of this page
+           (later this can read from the BANA Google Calendar instead). -->
+      <div class="cal" id="calendar">
+        <div class="cal-head">
+          <h3 id="cal-title" aria-live="polite">Calendar</h3>
+          <button class="cal-today" type="button" hidden>Today</button>
+          <button class="cal-btn" type="button" data-step="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="cal-btn" type="button" data-step="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <table class="cal-grid" aria-labelledby="cal-title">
+          <thead><tr><th scope="col"><abbr title="Sunday">Sun</abbr></th><th scope="col"><abbr title="Monday">Mon</abbr></th><th scope="col"><abbr title="Tuesday">Tue</abbr></th><th scope="col"><abbr title="Wednesday">Wed</abbr></th><th scope="col"><abbr title="Thursday">Thu</abbr></th><th scope="col"><abbr title="Friday">Fri</abbr></th><th scope="col"><abbr title="Saturday">Sat</abbr></th></tr></thead>
+          <tbody id="cal-body"></tbody>
+        </table>
+        <p class="cal-empty" id="cal-empty" hidden></p>
+        <div class="cal-pop" id="cal-pop" role="dialog" aria-modal="false" aria-labelledby="cal-pop-title" hidden>
+          <button class="cal-pop-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <p class="cal-pop-date" id="cal-pop-title"></p>
+          <div class="cal-pop-body"></div>
+        </div>
+        <noscript><p class="cal-empty">Turn on JavaScript to see the calendar, or email us at hello@bishopartsneighborhood.org for upcoming dates.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECAPS -->
+  <section class="recaps" id="recaps">
+    <div class="wrap split">
+      <div class="prose">
+        <h2>Past meeting recaps</h2>
+        <p>Missed a meeting? Catch up on what we discussed, what we decided, and what’s next.</p>
+      </div>
+      <!-- One <li> per meeting, newest first. The first three show; the rest sit behind "Show older recaps" (the button appears on its own once there are more than three).
+           Each "Read the recap" link will go to that meeting's own page (recaps/YYYY-MM-DD.html). -->
+      <div>
+        <ol class="recap-list" id="recap-list">
+          <li>
+            <span class="rd">Dec 2<small>2026</small></span>
+            <span><span class="rt">December association meeting</span>
+            <span class="rs">Twelve neighbors talked priorities, the new website, crosswalks and speeding on Melba, a possible historic overlay, and more ways to get together.</span>
+            <a href="recaps/2026-12-02.html">Read the recap</a></span>
+          </li>
+          <li>
+            <span class="rd">Sep 2<small>2026</small></span>
+            <span><span class="rt">September association meeting</span>
+            <span class="rs">We said thank you to outgoing president William Joy and elected our 2026–2027 officers.</span>
+            <a href="recaps/2026-09-02.html">Read the recap</a></span>
+          </li>
+          <li>
+            <span class="rd">Spring<small>2026</small></span>
+            <span><span class="rt">Spring association meeting</span>
+            <span class="rs">We shared our new vendor guide and followed up with the city on 8th Street lights, stray cats, and the World Cup.</span>
+            <a href="recaps/2026-spring.html">Read the recap</a></span>
+          </li>
+          <li>
+            <span class="rd">Jan<small>2026</small></span>
+            <span><span class="rt">January association meeting</span>
+            <span class="rs">Updates on crime, roundabout construction, and the Tyler Street traffic study, plus what we learned about the Davis Street project.</span>
+            <a href="recaps/2026-01.html">Read the recap</a></span>
+          </li>
+          <li>
+            <span class="rd">Dec 4<small>2025</small></span>
+            <span><span class="rt">December association meeting</span>
+            <span class="rs">Kat led a meeting on crime, delayed alley trash changes, pollution, and the Van Buren and 9th Street property.</span>
+            <a href="recaps/2025-12-04.html">Read the recap</a></span>
+          </li>
+          <li>
+            <span class="rd">Sep 18<small>2025</small></span>
+            <span><span class="rt">September association meeting</span>
+            <span class="rs">We planned a Halloween decorating contest and cider stand, plus a trash walk and our next happy hour.</span>
+            <a href="recaps/2025-09-18.html">Read the recap</a></span>
+          </li>
+          <li>
+            <span class="rd">Jul 31<small>2025</small></span>
+            <span><span class="rt">July association meeting</span>
+            <span class="rs">Dallas police joined us, Abel Portillo stepped up as safety officer, and we covered Tyler Street and alley trash changes.</span>
+            <a href="recaps/2025-07-31.html">Read the recap</a></span>
+          </li>
+          <li>
+            <span class="rd">Apr 17<small>2025</small></span>
+            <span><span class="rt">April association meeting</span>
+            <span class="rs">We elected new officers and kicked off plans for monthly happy hours and a neighborhood survey.</span>
+            <a href="recaps/2025-04-17.html">Read the recap</a></span>
+          </li>
+          <li>
+            <span class="rd">Mar 8<small>2025</small></span>
+            <span><span class="rt">March association meeting</span>
+            <span class="rs">Council Member Chad West and neighborhood police officers stopped by, and we put out the call for officers and committee volunteers.</span>
+            <a href="recaps/2025-03-08.html">Read the recap</a></span>
+          </li>
+        </ol>
+        <button class="more-btn" type="button" id="recap-more" hidden>Show older recaps</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <figure class="about-banner">
+      <img src="assets/photos/bishop-arts-street-sign-wide-1400.jpg"
+           srcset="assets/photos/bishop-arts-street-sign-wide-800.jpg 800w, assets/photos/bishop-arts-street-sign-wide-1400.jpg 1400w, assets/photos/bishop-arts-street-sign-wide-2400.jpg 2400w"
+           sizes="100vw" width="2400" height="1342" loading="lazy"
+           alt="The black Bishop Arts street topper above the green street signs at North Vernon Avenue and West 8th Street, against a blue sky">
+    </figure>
+    <div class="wrap">
+      <h2>Welcome to Bishop Arts</h2>
+      <div class="about-grid">
+        <div class="prose">
+          <p>Located just southwest of Downtown Dallas, the Bishop Arts neighborhood encompasses 48 square blocks of charming homes surrounding the locally owned shops and Michelin-recognized restaurants of the Bishop Arts District, in one of the most walkable neighborhoods in Dallas.</p>
+          <p>Our neighborhood is bounded by Davis Street to the north, Polk Street to the west, the alley between Sunset Avenue and Jefferson Boulevard to the south, and Zang Boulevard to the east. The Bishop/8th Conservation District, the historic commercial heart of Bishop Arts, sits along our northern edge.</p>
+          <p>We share great company with neighboring communities in north Oak Cliff, including the lively TYPO district, historic Winnetka Heights, Kidd Springs, Trinity Groves, Elmwood, Wynnewood, Kessler neighborhoods, and more.</p>
+        </div>
+        <div class="about-purpose">
+          <h3>Our Neighborhood Association Purpose</h3>
+          <p>As a 501(c)(3) nonprofit, the Bishop Arts Neighborhood Association (BANA) supports our residents by:</p>
+          <ul class="purpose-list">
+            <li>cultivating community through regular social events</li>
+            <li>improving quality of life through neighborhood cleanups</li>
+            <li>informing residents of proposed development plans and traffic surveys that may affect the character of the neighborhood</li>
+            <li>helping neighbors navigate city services and benefits like homestead exemptions and 311</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="signup" id="newsletter">
+    <div class="wrap signup-grid">
+      <div>
+        <h2>Stay in the know</h2>
+        <p class="intro">Sign up for our newsletter to get reminders before upcoming meetings and recaps of the events you can’t make.</p>
+        <p class="privacy">We take our neighbors’ privacy seriously and will never sell your data.</p>
+      </div>
+      <!-- PLACEHOLDER: form isn't connected yet. Point it at the newsletter tool once it's set up. -->
+              <form class="newsletter" data-signup novalidate>
+          <div class="field">
+            <label for="nl-first">First name <span class="req">(required)</span></label>
+            <input id="nl-first" name="first_name" type="text" autocomplete="given-name" required>
+          </div>
+          <div class="field">
+            <label for="nl-last">Last name <span class="req">(required)</span></label>
+            <input id="nl-last" name="last_name" type="text" autocomplete="family-name" required>
+          </div>
+          <div class="field full">
+            <label for="nl-email">Email address <span class="req">(required)</span></label>
+            <input id="nl-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <fieldset class="field">
+            <legend>Are you a Bishop Arts resident?</legend>
+            <div class="choices">
+              <label><input type="radio" name="resident" value="yes"> Yes</label>
+              <label><input type="radio" name="resident" value="no"> No</label>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>Preferred language</legend>
+            <div class="choices">
+              <label><input type="radio" name="language" value="en"> English</label>
+              <label><input type="radio" name="language" value="es"> Español</label>
+            </div>
+          </fieldset>
+          <div class="form-foot">
+            <button class="btn btn-marigold" type="submit">Sign up</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+    </div>
+  </section>
+
+  <!-- RESOURCES -->
+  <section id="resources">
+    <div class="wrap">
+      <h2>Neighborhood resources</h2>
+      <div class="res-grid">
+        <div>
+          <h3>City services</h3>
+          <ul class="res-list">
+            <li>
+              <a href="https://dallascityhall.com/services/311/Pages/about-us.aspx">Dallas 311</a>
+              <span class="detail">Report potholes, code concerns, missed pickups and more. Call <a class="phone" href="tel:311">311</a> or <a class="phone" href="tel:+12146703111">214-670-3111</a>, or use the OurDallas app.</span>
+            </li>
+            <li>
+              <a href="https://dallascityhall.com/government/citycouncil/district1/Pages/default.aspx">Council Member Chad West, District 1</a>
+              <span class="detail">Our representative on the Dallas City Council. Call <a class="phone" href="tel:+12146700776">214-670-0776</a> or email <a href="mailto:Chad.West@dallas.gov">Chad.West@dallas.gov</a>.</span>
+            </li>
+            <li>
+              <a href="https://dallas.gov/departments/sanitation/Pages/Schedule.aspx">Trash and recycling pickup</a>
+              <span class="detail">Look up your garbage, recycling, and brush and bulk days by address.</span>
+            </li>
+            <li>
+              <a href="https://dallascityhall.com/services/311/Pages/about-us.aspx">Code compliance</a>
+              <span class="detail">Report code violations through 311.</span>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3>Utilities</h3>
+          <ul class="res-list">
+            <li>
+              <a href="https://dallascityhall.com/departments/waterutilities/Pages/default.aspx">Dallas Water Utilities</a>
+              <span class="detail">Water service, billing, and leaks</span>
+            </li>
+            <li><a href="https://www.atmosenergy.com/">Atmos Energy</a><span class="detail">Gas service and leaks</span></li>
+            <li><a href="https://www.oncor.com/">Oncor</a><span class="detail">Electricity delivery and power outages</span></li>
+            <li>
+              <a href="https://dallascityhall.com/departments/transportation/Pages/StreetLightMaintenance.aspx">Report a streetlight outage</a>
+              <span class="detail">Requests go to Oncor’s streetlight repair team.</span>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3>Safety</h3>
+          <ul class="res-list">
+            <li><strong>Emergencies: call <a class="phone" href="tel:911">911</a></strong></li>
+            <li>Dallas Police non-emergency line<span class="detail"><a class="phone" href="tel:+12147444444">214-744-4444</a></span></li>
+            <li>
+              <a href="https://dallascityhall.com/departments/officeemergencymanagement/Pages/About-us.aspx">Dallas Office of Emergency Management</a>
+              <span class="detail">Severe weather and emergency preparedness</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GET INVOLVED -->
+  <section class="get-involved" id="get-involved">
+    <div class="wrap">
+      <h2>Get involved</h2>
+      <p class="involve-intro">BANA runs on volunteers. Each committee has a chair appointed by the president every January, and anyone who lives or owns property in the neighborhood can join one.</p>
+      <ul class="involve-list">
+        <li><h3>Communications</h3><p>Keeps neighbors informed through the newsletter, website, and social media.</p></li>
+        <li><h3>Planning &amp; Development</h3><p>Tracks proposed projects and zoning changes, and speaks for the neighborhood with developers and the city.</p></li>
+        <li><h3>Crime Prevention &amp; Code Compliance</h3><p>Attends police crime watch meetings, shares safety updates, and helps neighbors with code and pet ordinance questions.</p></li>
+        <li><h3>Fundraising &amp; Social Events</h3><p>Plans the get-togethers and fundraisers that bring neighbors together.</p></li>
+        <li><h3>Membership Outreach</h3><p>Welcomes new neighbors, keeps our contact list current, and coordinates charitable efforts.</p></li>
+        <li><h3>Beautification</h3><p>Organizes cleanups and programs like quarterly Spruce-Ups and Yard of the Month.</p></li>
+        <li><h3>Bishop/8th Conservation District</h3><p>Stays up to date on the rules and needs of the conservation district along our northern edge.</p></li>
+        <li><h3>Block captains</h3><p>Be the go-to neighbor for your block: share news, and bring questions and concerns back to the board. Coordinated by our vice president.</p></li>
+      </ul>
+      <p class="involve-cta">Interested? Email us at <a href="mailto:hello@bishopartsneighborhood.org">hello@bishopartsneighborhood.org</a> or come say hello at the next association meeting.</p>
+    </div>
+  </section>
+
+  <!-- LEADERSHIP -->
+  <section id="leadership">
+    <div class="wrap">
+      <h2>Meet your 2026–2027 board</h2>
+      <ul class="board">
+        <li>
+          <img class="headshot" src="assets/board/katrina-gamber.jpg" alt="" width="600" height="600">
+          <span class="name">Katrina Gamber</span>
+          <span class="role">President</span>
+        </li>
+        <li>
+          <img class="headshot" src="assets/board/trey-clark.jpg" alt="" width="600" height="600">
+          <span class="name">Trey Clark</span>
+          <span class="role">Vice President</span>
+        </li>
+        <li>
+          <img class="headshot" src="assets/board/jessi-bruton.jpg" alt="" width="600" height="600">
+          <span class="name">Jessi Bruton</span>
+          <span class="role">Secretary</span>
+        </li>
+        <li>
+          <img class="headshot" src="assets/board/tj-winkle.jpg" alt="" width="600" height="600">
+          <span class="name">T.J. Winkle</span>
+          <span class="role">Treasurer</span>
+        </li>
+      </ul>
+
+    </div>
+  </section>
+
+
+  <!-- HISTORY -->
+  <section class="history" id="history">
+    <div class="wrap">
+      <h2>Our neighborhood history</h2>
+      <div class="timeline-wrap">
+        <ol class="timeline">
+          <li><span class="year">1887</span><p>Developers Thomas Marsalis and John Armstrong buy 2,000 acres south of the Trinity River and plat them as the Dallas Land and Loan Additions, the start of the neighborhood we live in today.</p></li>
+          <li><span class="year">1901</span><p>The neighborhood’s oldest surviving homes go up, built in the American Queen Anne style.</p></li>
+          <li><span class="year">1904</span><p>The streetcar line arrives, and a small shopping district grows up around the stop at Bishop Avenue and Seventh Street.</p></li>
+          <li><span class="year">1985</span><p>Developer Jim Lake begins restoring the shuttered storefronts. Artists move into the studios, and the area takes the name the Bishop Arts District.</p></li>
+          <li class="bana"><span class="year">2014</span><p>Neighbors revive the old Dallas Land &amp; Loan neighborhood as the Bishop Arts Neighborhood Association.</p></li>
+          <li><span class="year">2016</span><p>The streetcar returns, connecting Bishop Arts to Downtown Dallas once again.</p></li>
+          <li><span class="year">2024</span><p>Bishop Arts restaurants are recognized in the first Michelin Guide Texas.</p></li>
+          <li class="bana"><span class="year">2025</span><p>Neighbors go door to door to restart BANA, bringing back regular meetings and happy hours.</p></li>
+        </ol>
+      </div>
+      <p class="timeline-note"><span class="swipe">Swipe sideways to see the full timeline. </span>Teal markers are BANA milestones.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <h2>Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item faq-map" id="map">
+          <summary><h3>Is my home in Bishop Arts?</h3></summary>
+          <div class="faq-answer">
+            <div class="map-head">
+              <p>The Bishop Arts neighborhood is in north Oak Cliff in Dallas. BANA’s area runs from Davis Street south to the alley between Sunset Avenue and Jefferson Boulevard, and from Polk Street east to Zang Boulevard. Type your address to check, or zoom in on the map. Switch to satellite view to see individual homes.</p>
+              <form class="addr-check" id="addr-check" novalidate>
+              <label for="addr-input">Your street address</label>
+              <div class="addr-row">
+                <input id="addr-input" name="address" type="text" autocomplete="street-address" placeholder="400 N Bishop Ave">
+                <button class="btn btn-teal" type="submit">Check</button>
+              </div>
+              <p class="addr-result" id="addr-result" role="status" aria-live="polite"></p>
+            </form>
+            </div>
+            <figure class="map-figure">
+              <div class="map-frame">
+                <div id="boundary-map" role="region" aria-label="Interactive map of the Bishop Arts Neighborhood Association boundary"></div>
+                <div class="map-toggle" role="group" aria-label="Map style">
+                  <button type="button" data-layer="street" aria-pressed="true">Street map</button>
+                  <button type="button" data-layer="satellite" aria-pressed="false">Satellite</button>
+                </div>
+              </div>
+              <ul class="map-legend">
+                <li><span class="map-key bana"></span>BANA neighborhood</li>
+                <li><span class="map-key cd"></span>Bishop/8th Conservation District (not part of BANA)</li>
+              </ul>
+              <figcaption class="map-hint">The boundary is traced from the map in our bylaws, which is the official version. Addresses are looked up with OpenStreetMap and aren’t saved by BANA. Not sure about yours? <a href="mailto:hello@bishopartsneighborhood.org">Email us</a>.</figcaption>
+            </figure>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary><h3>Is BANA an HOA?</h3></summary>
+          <div class="faq-answer"><p>Nope! We’re a neighborhood association, <em>not</em> a homeowners association. We don’t collect dues, and participation isn’t required.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary><h3>Does it cost anything to be part of BANA?</h3></summary>
+          <div class="faq-answer"><p>Absolutely not! We don’t collect dues, and there’s no cost to come to community meetings. We do hold fundraisers from time to time, like selling T-shirts. And because we’re a 501(c)(3) nonprofit, any donations or purchases you make are tax-deductible.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary><h3>I rent here. Am I a member?</h3></summary>
+          <div class="faq-answer"><p>Yes! Everyone who lives in the neighborhood is a member, whether you rent or own. So is anyone who owns property here. There’s nothing to sign up for and no dues. Just come to a meeting or join the newsletter to stay in the loop.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary><h3>What are the association’s bylaws?</h3></summary>
+          <div class="faq-answer"><p>Our bylaws are the rules for how BANA works: who’s a member, how officers are elected each year, what our committees do, and how often we meet. <a href="bylaws.html">Read the bylaws</a>.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- IN THE NEWS -->
+  <section class="press" id="news">
+    <div class="wrap">
+      <h2>In the news</h2>
+      <p class="intro">The word is out on our wonderful little neighborhood. Bishop Arts keeps showing up in local and national press, and here’s some of what’s been written about our corner of Oak Cliff.</p>
+      <ul class="press-rows">
+        <li><span class="pub">CandysDirt</span><a href="https://candysdirt.com/2026/12/15/the-art-of-window-dressing-bishop-arts-gets-a-holiday-makeover/">Bishop Arts Dresses Up for the Holidays</a></li>
+        <li><span class="pub">DiningOut</span><a href="https://diningout.com/dallas/the-essential-dining-guide-to-dallas-bishop-arts-district/">The Essential Dining Guide to Dallas’ Bishop Arts District</a></li>
+        <li><span class="pub">The New York Times</span><a href="https://www.nytimes.com/2025/11/14/realestate/real-estate-guide-bishop-arts-district-dallas.html">Bishop Arts District, an Eclectic Dallas Enclave</a></li>
+        <li><span class="pub">Eater Dallas</span><a href="https://dallas.eater.com/maps/bishop-arts-district-best-restaurants">The Best Restaurants in Bishop Arts</a></li>
+        <li><span class="pub">D Magazine</span><a href="https://www.dmagazine.com/guides/the-ultimate-bishop-arts-dining-and-drinking-guide/">The Ultimate Bishop Arts Dining and Drinking Guide</a></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <img class="foot-logo" src="assets/bana-logo-no-sign-white.svg" alt="Bishop Arts" width="870" height="410">
+      <p class="facts">Bishop Arts Neighborhood Association<br>501(c)(3) nonprofit<br>Dallas, Texas</p>
+      <ul class="contact-list">
+        <!-- hello@ forwards via Cloudflare Email Routing -->
+        <li>Email: <a href="mailto:hello@bishopartsneighborhood.org">hello@bishopartsneighborhood.org</a></li>
+        <li>Instagram: <a href="https://www.instagram.com/bishopartsneighborhood">@bishopartsneighborhood</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Get the newsletter</h2>
+      <form class="mini" data-signup novalidate>
+        <div class="field">
+          <label for="ft-first">First name <span class="req">(required)</span></label>
+          <input id="ft-first" name="first_name" type="text" autocomplete="given-name" required>
+        </div>
+        <div class="field">
+          <label for="ft-last">Last name <span class="req">(required)</span></label>
+          <input id="ft-last" name="last_name" type="text" autocomplete="family-name" required>
+        </div>
+        <div class="field full">
+          <label for="ft-email">Email address <span class="req">(required)</span></label>
+          <input id="ft-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <fieldset class="field">
+          <legend>Bishop Arts resident?</legend>
+          <div class="choices">
+            <label><input type="radio" name="resident" value="yes"> Yes</label>
+            <label><input type="radio" name="resident" value="no"> No</label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Preferred language</legend>
+          <div class="choices">
+            <label><input type="radio" name="language" value="en"> English</label>
+            <label><input type="radio" name="language" value="es"> Español</label>
+          </div>
+        </fieldset>
+        <div class="form-foot full">
+          <button class="btn btn-light" type="submit">Sign up</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+    <p class="legal">© <span id="year">2026</span> Bishop Arts Neighborhood Association. We will never sell your data.</p>
+  </div>
+</footer>
+
+<script src="assets/vendor/leaflet/leaflet.js"></script>
+<script src="assets/boundary.js"></script>
+<script>
+  // Interactive boundary map (Leaflet + OpenStreetMap). Scroll-zoom turns on after a click so the page scrolls normally.
+  (function () {
+    var el = document.getElementById('boundary-map');
+    if (!el || !window.L) return;
+    var map = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, maxZoom: 19, zoomSnap: 0.25 });
+    var street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    });
+    var imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+    });
+    var roadLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
+    var satellite = L.layerGroup([imagery, roadLabels]);
+    street.addTo(map); el.classList.add('is-street');
+
+    var haloStyle = { color: '#ffffff', weight: 7, opacity: 0.85, fill: false, interactive: false };
+    var halo = L.polygon(window.BANA_BOUNDARY, haloStyle).addTo(map);
+    var area = L.polygon(window.BANA_BOUNDARY, { color: '#356E78', weight: 3.5, fillColor: '#356E78', fillOpacity: 0.12 }).addTo(map);
+    var cd = L.polygon(window.BANA_CONSERVATION_DISTRICT, { color: '#1A1A1A', weight: 2, dashArray: '6 5', fillColor: '#1A1A1A', fillOpacity: 0.18 }).addTo(map);
+    cd.bindTooltip('Bishop/8th Conservation District (not part of BANA)', { sticky: true });
+    area.bindTooltip('Bishop Arts Neighborhood Association', { sticky: true });
+    map.fitBounds(area.getBounds(), { padding: [20, 20] });
+    var mapItem = document.getElementById('map');
+    if (mapItem) mapItem.addEventListener('toggle', function () { if (mapItem.open) { map.invalidateSize(); if (!pin) map.fitBounds(area.getBounds(), { padding: [20, 20] }); } });
+    map.on('click focus', function () { map.scrollWheelZoom.enable(); });
+    map.on('mouseout blur', function () { map.scrollWheelZoom.disable(); });
+
+    document.querySelectorAll('.map-toggle button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var sat = btn.dataset.layer === 'satellite';
+        if (sat) { map.removeLayer(street); satellite.addTo(map); } else { map.removeLayer(satellite); street.addTo(map); }
+        el.classList.toggle('is-satellite', sat); el.classList.toggle('is-street', !sat);
+        area.setStyle({ fillOpacity: sat ? 0.06 : 0.12 });
+        cd.setStyle(sat ? { color: '#ffffff', fillColor: '#ffffff', fillOpacity: 0.12 } : { color: '#1A1A1A', fillColor: '#1A1A1A', fillOpacity: 0.18 });
+        document.querySelectorAll('.map-toggle button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      });
+    });
+
+    // Address check: geocode with OpenStreetMap Nominatim (limited to the area around the neighborhood), then test the point.
+    function inside(lat, lng, poly) {
+      var hit = false;
+      for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        var yi = poly[i][0], xi = poly[i][1], yj = poly[j][0], xj = poly[j][1];
+        if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) hit = !hit;
+      }
+      return hit;
+    }
+    var form = document.getElementById('addr-check'), input = document.getElementById('addr-input'), out = document.getElementById('addr-result'), pin = null;
+    function say(msg, cls) { out.textContent = msg; out.className = 'addr-result' + (cls ? ' ' + cls : ''); }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = input.value.trim();
+      if (!q) { say('Enter a street address first, like 400 N Bishop Ave.', 'no'); input.focus(); return; }
+      say('Checking…');
+      var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&bounded=1&viewbox=-96.8600,32.7600,-96.8100,32.7340&q=' + encodeURIComponent(q + ', Dallas, TX');
+      fetch(url, { headers: { 'Accept': 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (res) {
+          if (!res.length) { say('We couldn’t find that address near Bishop Arts. Try the house number and street name, like 400 N Bishop Ave.', 'no'); return; }
+          var lat = +res[0].lat, lng = +res[0].lon;
+          if (pin) map.removeLayer(pin);
+          pin = L.circleMarker([lat, lng], { radius: 9, color: '#fff', weight: 3, fillColor: '#AB4F71', fillOpacity: 1 }).addTo(map);
+          map.setView([lat, lng], 18);
+          if (inside(lat, lng, window.BANA_CONSERVATION_DISTRICT)) say('That address is in the Bishop/8th Conservation District, which isn’t part of BANA’s area.', 'no');
+          else if (inside(lat, lng, window.BANA_BOUNDARY)) say('Yes! That address is inside the Bishop Arts neighborhood, so you’re a member.', 'yes');
+          else say('That address looks like it’s just outside BANA’s area. Check the pin on the map.', 'no');
+        })
+        .catch(function () { say('The address lookup isn’t working right now. Zoom in on the map to find your block instead.', 'no'); });
+    });
+  })();
+</script>
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Newsletter forms: not connected yet. Check required fields, then say so plainly.
+  // When the newsletter tool is set up, replace this handler with its embed or form action.
+  document.querySelectorAll('form[data-signup]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var status = form.querySelector('.form-status');
+      var missing = Array.prototype.filter.call(form.querySelectorAll('[required]'), function (el) {
+        return !el.value.trim() || (el.type === 'email' && !el.checkValidity());
+      });
+      if (missing.length) {
+        status.textContent = 'Please fill in your first name, last name, and a valid email address.';
+        missing[0].focus();
+        return;
+      }
+      status.textContent = 'Sign-ups open soon. This form isn’t connected yet.';
+    });
+  });
+</script>
+<script>
+  // ---- BANA calendar ----
+  // Add events here: date (YYYY-MM-DD), type (meeting | social | hood), title, when, where.
+  var BANA_EVENTS = [
+    { date: '2026-12-02', type: 'meeting', title: 'Association meeting', when: '7:00 PM', recap: 'recaps/2026-12-02.html', where: 'North Oak Cliff Branch Library, 302 W. 10th St.' },
+    { date: '2026-12-17', type: 'social', title: 'Happy hour', when: '', where: '' },
+    { date: '2027-01-06', type: 'meeting', title: 'Association meeting', when: 'Time TBD', where: 'North Oak Cliff Branch Library, 302 W. 10th St.' },
+    { date: '2027-01-16', type: 'social', title: 'Coffee talk', when: 'Time TBD', where: 'Location TBD' }
+  ];
+  (function () {
+    var TYPES = { meeting: 'Association meeting', social: 'BANA social', hood: 'Around the neighborhood' };
+    var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    var cal = document.getElementById('calendar'); if (!cal) return;
+    var title = document.getElementById('cal-title'), body = document.getElementById('cal-body'), emptyMsg = document.getElementById('cal-empty');
+    var pop = document.getElementById('cal-pop'), popTitle = document.getElementById('cal-pop-title'), popBody = pop.querySelector('.cal-pop-body'), closeBtn = pop.querySelector('.cal-pop-close'), lastTrigger = null;
+    var todayBtn = cal.querySelector('.cal-today');
+    var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var view = new Date(now.getFullYear(), now.getMonth(), 1);
+    function key(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function parse(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function render() {
+      closePop(false);
+      var y = view.getFullYear(), m = view.getMonth();
+      title.textContent = MONTHS[m] + ' ' + y;
+      todayBtn.hidden = (y === today.getFullYear() && m === today.getMonth());
+      var monthEvents = BANA_EVENTS.filter(function (ev) { var d = parse(ev.date); return d.getFullYear() === y && d.getMonth() === m; })
+        .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      body.innerHTML = '';
+      var start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+      var weeks = Math.ceil((new Date(y, m, 1).getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+      for (var w = 0; w < weeks; w++) {
+        var tr = el('tr');
+        for (var i = 0; i < 7; i++) {
+          var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + i);
+          var td = el('td'); if (d.getMonth() !== m) td.classList.add('out');
+          if (+d === +today) { td.classList.add('today'); td.setAttribute('aria-current', 'date'); }
+          td.appendChild(el('span', 'num', d.getDate()));
+          if (d.getMonth() === m) {
+            var dayEvents = BANA_EVENTS.filter(function (ev) { return ev.date === key(d); });
+            if (dayEvents.length) { td.classList.add('has-ev'); td.dataset.date = key(d); }
+            dayEvents.forEach(function (ev) {
+              var b = el('button', 'cal-ev ' + ev.type + (parse(ev.date) < today ? ' past' : ''), ev.title);
+              b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', ev.title + ', ' + DAYS[d.getDay()] + ' ' + MONTHS[m] + ' ' + d.getDate() + '. ' + TYPES[ev.type]);
+              td.appendChild(b);
+            });
+          }
+          tr.appendChild(td);
+        }
+        body.appendChild(tr);
+      }
+      emptyMsg.hidden = monthEvents.length > 0;
+      emptyMsg.textContent = 'Nothing on the calendar for ' + MONTHS[m] + ' yet.';
+    }
+    function openPop(dateKey, anchor) {
+      var d = parse(dateKey), evs = BANA_EVENTS.filter(function (ev) { return ev.date === dateKey; });
+      if (!evs.length) return;
+      popTitle.textContent = DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate();
+      popBody.innerHTML = '';
+      evs.forEach(function (ev) {
+        var box = el('div', 'ev ' + ev.type);
+        if (d < today) box.appendChild(el('span', 'past-note', 'Past event'));
+        box.appendChild(el('span', 'what', ev.title));
+        if (ev.when) box.appendChild(el('span', 'meta', ev.when));
+        if (ev.where) box.appendChild(el('span', 'meta', ev.where));
+        box.appendChild(el('span', 'tag ' + ev.type, TYPES[ev.type]));
+        if (ev.recap) { var ra = el('a', 'recap-link', 'Read the recap'); ra.href = ev.recap; box.appendChild(ra); }
+        popBody.appendChild(box);
+      });
+      pop.hidden = false; lastTrigger = anchor;
+      var cr = cal.getBoundingClientRect(), td = anchor.closest('td') || anchor, ar = td.getBoundingClientRect();
+      var pw = pop.offsetWidth, pad = 12;
+      var left = ar.left - cr.left; left = Math.max(pad, Math.min(left, cr.width - pw - pad));
+      var top = ar.bottom - cr.top + 6;
+      if (top + pop.offsetHeight > cr.height - pad && ar.top - cr.top - pop.offsetHeight - 6 > pad) top = ar.top - cr.top - pop.offsetHeight - 6;
+      pop.style.left = left + 'px'; pop.style.top = top + 'px';
+      closeBtn.focus({ preventScroll: true });
+    }
+    function closePop(restore) {
+      if (pop.hidden) return; pop.hidden = true;
+      if (restore && lastTrigger && document.contains(lastTrigger)) lastTrigger.focus({ preventScroll: true });
+    }
+    body.addEventListener('click', function (e) {
+      var td = e.target.closest('td.has-ev'); if (!td) return;
+      e.stopPropagation();
+      openPop(td.dataset.date, e.target.closest('.cal-ev') || td.querySelector('.cal-ev'));
+    });
+    closeBtn.addEventListener('click', function () { closePop(true); });
+    document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target)) closePop(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) closePop(true); });
+    var lastW = window.innerWidth;
+    window.addEventListener('resize', function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; closePop(false); } });
+    cal.querySelectorAll('.cal-btn').forEach(function (b) { b.addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() + (+b.dataset.step), 1); render(); }); });
+    todayBtn.addEventListener('click', function () { view = new Date(today.getFullYear(), today.getMonth(), 1); render(); });
+    render();
+  })();
+</script>
+<script>
+  // Recaps: show the newest three, reveal older ones six at a time.
+  (function () {
+    var list = document.getElementById('recap-list'), btn = document.getElementById('recap-more');
+    if (!list || !btn) return;
+    var items = Array.prototype.slice.call(list.children), shown = 3;
+    function update() {
+      items.forEach(function (li, i) { li.hidden = i >= shown; });
+      btn.hidden = shown >= items.length;
+    }
+    btn.addEventListener('click', function () {
+      var first = shown; shown += 6; update();
+      var a = items[first] && items[first].querySelector('a'); if (a) a.focus();
+    });
+    update();
+  })();
+</script>
+</body>
+</html>
