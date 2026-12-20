@@ -410,6 +410,7 @@
   .cal-pop .what { display: block; font-weight: 600; font-size: 1.05rem; }
   .cal-pop .meta { display: block; font-size: var(--step--1); color: var(--muted); }
   .cal-pop .past-note { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 0.1rem; }
+  .cal-pop .details { display: block; margin-top: 0.35rem; font-size: var(--step--1); line-height: 1.45; }
   .cal-pop .tag { margin-top: 0.5rem; }
   .cal-pop .recap-link { display: block; margin-top: 0.6rem; font-weight: 600; font-size: var(--step--1); color: var(--rosa); text-decoration-thickness: 1.5px; }
   .cal-pop .recap-link:hover { color: #8E3A5A; }
@@ -607,8 +608,8 @@
         </ul>
       </div>
 
-      <!-- Month calendar. Events live in the BANA_EVENTS list in the script at the bottom of this page
-           (later this can read from the BANA Google Calendar instead). -->
+      <!-- Month calendar. Events come from the board's three Google Calendars through the BANA web app
+           (see EVENTS_URL in the script below). BANA_EVENTS is the built-in fallback if that can't be reached. -->
       <div class="cal" id="calendar">
         <div class="cal-head">
           <h3 id="cal-title" aria-live="polite">Calendario</h3>
@@ -1137,6 +1138,7 @@
 <script>
   // ---- BANA calendar ----
   // Add events here: date (YYYY-MM-DD), type (meeting | social | hood), title, when, where.
+  var EVENTS_URL = 'https://script.google.com/macros/s/AKfycbylfH5Ph0iyngnTm3njDdJ24ZxKLbo1gOVSShW1s_8wSFWxRP0aY0P24U5CAvwaJVU/exec?events=1';
   var BANA_EVENTS = [
     { date: '2026-12-02', type: 'meeting', title: 'Junta de la asociación', when: '7:00 p. m.', recap: 'recaps/2026-12-02.html', where: 'North Oak Cliff Branch Library, 302 W. 10th St.' },
     { date: '2026-12-17', type: 'social', title: 'Happy hour', when: '', where: '' },
@@ -1200,8 +1202,17 @@
         box.appendChild(el('span', 'what', ev.title));
         if (ev.when) box.appendChild(el('span', 'meta', ev.when));
         if (ev.where) box.appendChild(el('span', 'meta', ev.where));
+        if (ev.details) box.appendChild(el('span', 'details', ev.details));
         box.appendChild(el('span', 'tag ' + ev.type, TYPES[ev.type]));
-        if (ev.recap) { var ra = el('a', 'recap-link', 'Leer el resumen (en inglés)'); ra.href = '../' + ev.recap; box.appendChild(ra); }
+        var link = ev.recap || ev.link;
+        if (link) {
+          link = link.replace(/^https?:\/\/(www\.)?bishopartsneighborhood\.org\//, '');
+          var isRecap = /^recaps\//.test(link), isLocal = !/^https?:/.test(link);
+          var ra = el('a', 'recap-link', isRecap ? 'Leer el resumen (en inglés)' : 'Más información');
+          ra.href = isLocal ? '../' + link : link;
+          if (!isLocal) { ra.target = '_blank'; ra.rel = 'noopener'; }
+          box.appendChild(ra);
+        }
         popBody.appendChild(box);
       });
       pop.hidden = false; lastTrigger = anchor;
@@ -1230,6 +1241,20 @@
     cal.querySelectorAll('.cal-btn').forEach(function (b) { b.addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() + (+b.dataset.step), 1); render(); }); });
     todayBtn.addEventListener('click', function () { view = new Date(today.getFullYear(), today.getMonth(), 1); render(); });
     render();
+    // Swap in the live events from the board's calendars.
+    function localize(ev) {
+      var T = { 'Association meeting': 'Junta de la asociación', 'Coffee talk': 'Café con los vecinos', 'Location TBD': 'Lugar por confirmar' };
+      ev.title = T[ev.title] || ev.title; ev.where = T[ev.where] || ev.where;
+      ev.when = ev.tbd ? 'Hora por confirmar' : String(ev.when || '').replace(/ AM/g, ' a. m.').replace(/ PM/g, ' p. m.');
+      return ev;
+    }
+    if (window.fetch && EVENTS_URL) {
+      fetch(EVENTS_URL).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.events || !d.events.length) return;
+        BANA_EVENTS = d.events.filter(function (ev) { ev.type = TYPES[ev.type] ? ev.type : 'hood'; return ev.date && ev.title; }).map(localize);
+        var popOpen = !pop.hidden; render(); if (popOpen) closePop(false);
+      }).catch(function () {});
+    }
   })();
 </script>
 <script>
