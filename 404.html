@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Bishop Arts Neighborhood Association</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  /* This page is served for any missing address, at any folder depth, so every link and asset uses a root path (/...). */
+  :root {
+    --green: #1E3B32; --ink: #1A1A1A; --muted: #56605B; --stone: #EEF0EC; --line: #D3D9D3; --paper: #fff;
+    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; font-family: var(--sans); font-size: 1.0625rem; line-height: 1.65; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+  a { color: var(--green); text-underline-offset: 0.2em; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+  .topbar { border-bottom: 1px solid var(--line); }
+  .topbar .wrap { display: flex; align-items: center; min-height: 3.75rem; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); }
+  .brand img { width: 2.1rem; height: 2.1rem; }
+  .brand span { font-family: var(--serif); font-size: 1.4rem; line-height: 1; }
+  header.page { background: var(--green); color: #fff; padding: 3.5rem 0 3rem; }
+  header.page h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 6vw, 4.25rem); line-height: 1; margin: 0 0 0.75rem; }
+  header.page p { margin: 0; color: rgba(255,255,255,0.86); max-width: 40rem; }
+  main.wrap { flex: 1; width: 100%; padding-top: 2.5rem; padding-bottom: 4rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; max-width: 52rem; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 1.75rem; line-height: 1.1; margin: 0 0 0.75rem; color: var(--green); }
+  ul { margin: 0; padding-left: 1.1rem; }
+  li { margin: 0.3rem 0; }
+  footer { background: var(--ink); color: #C9CEC9; padding: 2rem 0; font-size: 0.9rem; }
+  footer a { color: #fff; }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr; gap: 2rem; } .brand span { display: none; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/bana-logo-pennyfarthing-only-black.svg" alt="" width="34" height="34"><span>Bishop Arts Neighborhood Association</span></a>
+  </div>
+</div>
+
+<header class="page">
+  <div class="wrap">
+    <h1>Page not found</h1>
+    <p>That page isn’t here, or it may have moved. <span lang="es">No encontramos esa página; es posible que se haya movido.</span></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cols">
+    <section>
+      <h2>Try one of these</h2>
+      <ul>
+        <li><a href="/">Home page</a></li>
+        <li><a href="/#events">Upcoming meetings and events</a></li>
+        <li><a href="/#recaps">Past meeting recaps</a></li>
+        <li><a href="/bylaws.html">Bylaws</a></li>
+        <li><a href="/#newsletter">Get the newsletter</a></li>
+      </ul>
+    </section>
+    <section lang="es">
+      <h2>En español</h2>
+      <ul>
+        <li><a href="/es/">Página principal</a></li>
+        <li><a href="/es/#events">Reuniones y eventos</a></li>
+        <li><a href="/es/#newsletter">Recibe el boletín</a></li>
+      </ul>
+    </section>
+  </div>
+  <p style="margin-top:2.5rem">Still stuck? Email <a href="mailto:hello@bishopartsneighborhood.org">hello@bishopartsneighborhood.org</a>.</p>
+</main>
+
+<footer>
+  <div class="wrap">© <span id="year">2026</span> Bishop Arts Neighborhood Association, a 501(c)(3) nonprofit in Dallas, Texas. <a href="/">Home</a></div>
+</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

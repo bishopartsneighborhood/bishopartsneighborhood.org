@@ -1,0 +1,5 @@
+# Everyone, including search engines and AI search tools, is welcome to read this site.
+User-agent: *
+Allow: /
+
+Sitemap: https://bishopartsneighborhood.org/sitemap.xml

@@ -17,6 +17,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="en" href="https://bishopartsneighborhood.org/">
 <link rel="alternate" hreflang="es" href="https://bishopartsneighborhood.org/es/">
+<link rel="canonical" href="https://bishopartsneighborhood.org/">
+<link rel="alternate" hreflang="x-default" href="https://bishopartsneighborhood.org/">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,6 +123,7 @@
     background: #1d2420;
   }
   .hero-photo { position: absolute; inset: 0; z-index: -2; }
+  .hero-photo picture { display: block; width: 100%; height: 100%; }
   .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
   .hero::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
@@ -553,6 +558,57 @@
   });
 })();
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "NGO",
+      "@id": "https://bishopartsneighborhood.org/#organization",
+      "name": "Bishop Arts Neighborhood Association",
+      "alternateName": [
+        "BANA",
+        "Asociación de Vecinos de Bishop Arts"
+      ],
+      "url": "https://bishopartsneighborhood.org/",
+      "logo": "https://bishopartsneighborhood.org/assets/bana-logo-512.png",
+      "image": "https://bishopartsneighborhood.org/assets/photos/bishop-arts-share.jpg",
+      "email": "hello@bishopartsneighborhood.org",
+      "nonprofitStatus": "Nonprofit501c3",
+      "taxID": "47-2851710",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Dallas",
+        "addressRegion": "TX",
+        "addressCountry": "US"
+      },
+      "areaServed": {
+        "@type": "Place",
+        "name": "Bishop Arts neighborhood, North Oak Cliff, Dallas, Texas"
+      },
+      "knowsLanguage": [
+        "en",
+        "es"
+      ],
+      "sameAs": [
+        "https://www.instagram.com/bishopartsneighborhood"
+      ],
+      "description": "The Bishop Arts Neighborhood Association (BANA) is a 501(c)(3) nonprofit for the residential Bishop Arts neighborhood in North Oak Cliff, Dallas. Everyone who lives or owns property in the neighborhood is a member; there are no dues."
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://bishopartsneighborhood.org/#website",
+      "url": "https://bishopartsneighborhood.org/",
+      "name": "Bishop Arts Neighborhood Association",
+      "alternateName": "BANA",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://bishopartsneighborhood.org/#organization"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -583,9 +639,12 @@
   <!-- HERO -->
   <div class="hero" id="top">
     <div class="hero-photo">
-      <img src="assets/photos/bishop-arts-alley-1800.jpg"
-           srcset="assets/photos/bishop-arts-alley-800.jpg 800w, assets/photos/bishop-arts-alley-1800.jpg 1800w, assets/photos/bishop-arts-alley-2400.jpg 2400w"
-           sizes="100vw" alt="" width="2400" height="1600" fetchpriority="high">
+      <picture>
+        <source type="image/avif" srcset="assets/photos/bishop-arts-alley-800.avif 800w, assets/photos/bishop-arts-alley-1800.avif 1800w, assets/photos/bishop-arts-alley-2400.avif 2400w" sizes="100vw">
+        <img src="assets/photos/bishop-arts-alley-1800.jpg"
+             srcset="assets/photos/bishop-arts-alley-800.jpg 800w, assets/photos/bishop-arts-alley-1800.jpg 1800w, assets/photos/bishop-arts-alley-2400.jpg 2400w"
+             sizes="100vw" alt="" width="2400" height="1600" fetchpriority="high">
+      </picture>
     </div>
     <div class="wrap">
       <h1><img src="assets/bana-logo-sign-black.svg" alt="Bishop Arts Neighborhood Association" width="870" height="410"></h1>
@@ -719,8 +778,8 @@
       <div class="about-grid">
         <div class="prose">
           <p>Located just southwest of Downtown Dallas, the Bishop Arts neighborhood encompasses 48 square blocks of charming homes surrounding the locally owned shops and Michelin-recognized restaurants of the Bishop Arts District, in one of the most walkable neighborhoods in Dallas.</p>
-          <p>Our neighborhood is bounded by Davis Street to the north, Polk Street to the west, the alley between Sunset Avenue and Jefferson Boulevard to the south, and Zang Boulevard to the east. The Bishop/8th Conservation District, the historic commercial heart of Bishop Arts, sits along our northern edge.</p>
-          <p>We share great company with neighboring communities in north Oak Cliff, including the lively TYPO district, historic Winnetka Heights, Kidd Springs, Trinity Groves, Elmwood, Wynnewood, Kessler neighborhoods, and more.</p>
+          <p>Our neighborhood is bounded by Davis Street to the north, Polk Street to the west, the alley between Sunset Avenue and Jefferson Boulevard to the south, and Zang Boulevard to the east. The Bishop/8th Conservation District, the historic commercial heart of Bishop Arts, sits along our northern edge. Its shops and restaurants are represented by the <a href="https://www.bishopartsdistrict.com/">Bishop Arts Merchant’s Association</a>.</p>
+          <p>We share great company with neighboring communities in north Oak Cliff, including the lively TYPO district, historic <a href="https://www.winnetkaheights.org/">Winnetka Heights</a>, <a href="https://www.kiddspringsna.org/">Kidd Springs</a>, Trinity Groves, <a href="https://elmwoodna.org/">Elmwood</a>, <a href="https://www.wynnewoodnorth.org/">Wynnewood</a>, <a href="https://www.kesslerneighbors.org/">Kessler neighborhoods</a>, and more.</p>
         </div>
         <div class="about-purpose">
           <h3>Our Neighborhood Association Purpose</h3>
